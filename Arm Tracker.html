@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Arm Tracker - 2025 MLB Pitching Metrics Analyzer (THIS PAGE NOT CLOSE TO DONE)</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --primary-grey: #8b9196;
+      --light-grey: #f8f9fa;
+      --dark-grey: #4a5056;
+      --accent-grey: #6c757d;
+    }
+    body {
+      font-family:'Segoe UI',
+      color: #2c3e50;
+      font-weight: 300;
+      background-color: white;
+    }
+    .navbar { background-color: transparent !important; padding: 1.5rem 0; }
+    .nav-link { 
+      font-weight: 400; 
+      padding: 0.3rem 1.2rem !important; 
+      color: #5a6c7d !important;
+      position: relative;
+    }
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      width: 0;
+      height: 1px;
+      bottom: 0;
+      left: 50%;
+      background-color: var(--primary-grey);
+      transition: width 0.3s ease;
+      transform: translateX(-50%);
+    }
+    .nav-link:hover::after {
+      width: 70%;
+    }
+    .nav-link:hover {
+      color: var(--dark-grey) !important;
+    }
+    h1, h2, h3, h4, h5 { font-weight: 300; letter-spacing: 0.5px; }
+    .page-header { padding: 3rem 0 2rem 0; text-align: center; }
+    .page-title { font-weight: 200; letter-spacing: -1px; font-size: 2.5rem; margin-bottom: 0.5rem; }
+    .page-subtitle { color: #5a6c7d; font-weight: 300; font-size: 1.1rem; }
+    .form-control { border: 1px solid #e0e0e0; border-radius: 8px; padding: 0.6rem 1.2rem; font-weight: 300; transition: all 0.3s ease; }
+    .form-control:focus { border-color: var(--primary-grey); box-shadow: 0 0 0 3px rgba(139, 145, 150, 0.1); }
+    .metric-input { margin-bottom: 1rem; }
+    .metric-label { display: block; font-size: 0.9rem; color: #5a6c7d; margin-bottom: 0.3rem; font-weight: 300; }
+    .result-card, .input-card { border-radius: 12px; padding: 1.5rem; margin-bottom: 1rem; border: 1px solid #e0e0e0; }
+    .input-card { background: #fafafa; max-height: 600px; overflow-y: auto; }
+    .overall-score { background: var(--dark-grey); color: white; border-radius: 12px; padding: 2rem; text-align: center; margin-bottom: 2rem; }
+    .overall-score-number { font-size: 3.5rem; font-weight: 200; }
+    .metric-result { display: flex; justify-content: space-between; align-items: center; padding: 0.8rem 0; border-bottom: 1px solid #e0e0e0; }
+    .metric-result:last-child { border-bottom: none; }
+    .metric-name { font-weight: 300; color: var(--dark-grey); }
+    .metric-value { color: #5a6c7d; font-size: 0.85rem; }
+    .percentile-value { font-size: 1.8rem; font-weight: 200; color: var(--dark-grey); }
+    .btn-calculate { background-color: var(--dark-grey); color: white; width: 100%; padding: 1rem; border-radius: 8px; margin-top: 1.5rem; font-weight: 300; border: none; transition: all 0.3s ease; cursor: pointer; }
+    .btn-calculate:hover { background-color: var(--primary-grey); transform: translateY(-2px); }
+    .pitch-section-title { color: var(--dark-grey); font-size: 1.1rem; font-weight: 400; margin-top: 1.5rem; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid #e0e0e0; }
+    .empty-state { text-align: center; padding: 4rem 2rem; color: #5a6c7d; }
+    .info-badge { background: #e3f2fd; color: #1976d2; padding: 0.5rem 1rem; border-radius: 8px; font-size: 0.85rem; margin-bottom: 1rem; text-align: center; }
+  </style>
+</head>
+<body>
+  <!-- Navigation Bar -->
+  <nav class="navbar navbar-expand-lg bg-body-tertiary">
+    <div class="container-fluid">
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarSupportedContent">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+          <li class="nav-item"><a class="nav-link" href="home.html">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="Arm Tracker.html">Arm Tracker</a></li>
+          <li class="nav-item"><a class="nav-link" href="resume.html">Resume</a></li>
+          <li class="nav-item"><a class="nav-link" href="future plans.html">Future Plans</a></li>
+          <li class="nav-item"><a class="nav-link" href="contact.html">Contact</a></li>
+        </ul>
+        <form class="d-flex">
+        </form>
+      </div>
+    </div>
+  </nav>
+
+  <div class="page-header">
+    <h1 class="page-title">Arm Tracker: MLB 2025 Pitching Metrics Analyzer(THIS PAGE NOT CLOSE TO DONE)</h1>
+    <p class="page-subtitle">Compare your pitching metrics against MLB standards</p>
+  </div>
+
+  <div class="container" style="max-width: 1200px; padding-bottom: 4rem;">
+    <div class="row">
+      <div class="col-lg-6">
+        <div class="input-card">
+          <h4 style="font-weight: 300; margin-bottom: 1.5rem;">Enter Your Metrics</h4>
+          <div id="metrics-container"></div>
+          <button class="btn-calculate" onclick="calculatePercentiles()">Calculate Percentiles</button>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div id="results-container" style="display: none;">
+          <div class="overall-score">
+            <div style="font-size: 0.9rem; margin-bottom: 0.5rem; font-weight: 300;">OVERALL PERCENTILE</div>
+            <div class="overall-score-number" id="overall-percentile">--</div>
+            <div style="font-size: 0.85rem; margin-top: 0.5rem; opacity: 0.8;">Average across all metrics entered</div>
+          </div>
+          <div class="result-card">
+            <h4 style="font-weight: 300; margin-bottom: 1.5rem;">Individual Metrics</h4>
+            <div id="individual-results"></div>
+          </div>
+        </div>
+        <div id="empty-state" class="result-card">
+          <div class="empty-state">
+            <div style="font-size: 4rem; margin-bottom: 1rem;">📊</div>
+            <h4 style="font-weight: 300;">Enter Your Stats</h4>
+            <p>Fill in your pitching metrics to see how you compare to MLB pitchers</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="text-center mt-4">
+      <small style="color: #5a6c7d;">
+        Data: 2025 MLB pitchers (25+ IP) | Source: Baseball Savant
+      </small>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    const benchmarks = {
+      ff_avg_speed: { p10: 91.3, p50: 93.8, p90: 96.6, name: "4-Seam Velocity", unit: " mph" },
+      ff_avg_spin: { p10: 2150, p50: 2304, p90: 2481, name: "4-Seam Spin", unit: " rpm" },
+      ff_avg_break_z_induced: { p10: 13.6, p50: 16.0, p90: 18.1, name: "4-Seam IVB", unit: '"' },
+      sl_avg_break_x: { p10: -0.5, p50: 3.5, p90: 6.8, name: "Slider HB", unit: '"' },
+      ch_avg_speed: { p10: 83.5, p50: 86.5, p90: 89.3, name: "Changeup Velo", unit: " mph" },
+      si_avg_speed: { p10: 91.5, p50: 93.3, p90: 95.7, name: "Sinker Velo", unit: " mph" }
+    };
+
+    const metricsContainer = document.getElementById('metrics-container');
+    const pitchLabels = { ff: "4-Seam Fastball", sl: "Slider", ch: "Changeup", si: "Sinker" };
+
+    Object.keys(benchmarks).forEach(key => {
+      const pitch = key.split('_')[0];
+      if (!document.getElementById('section-' + pitch)) {
+        const section = document.createElement('div');
+        section.className = 'pitch-section-title';
+        section.id = 'section-' + pitch;
+        section.textContent = pitchLabels[pitch] || pitch.toUpperCase();
+        metricsContainer.appendChild(section);
+      }
+      const div = document.createElement('div');
+      div.className = 'metric-input';
+      div.innerHTML = `<label class="metric-label">${benchmarks[key].name}</label>
+                       <input type="number" step="0.1" class="form-control" id="${key}" placeholder="Enter ${benchmarks[key].name}">`;
+      metricsContainer.appendChild(div);
+    });
+
+    function calculatePercentile(value, bench) {
+      const val = parseFloat(value);
+      if (isNaN(val)) return null;
+      if (val <= bench.p10) return 10 * (val / bench.p10);
+      if (val <= bench.p50) return 10 + 40 * ((val - bench.p10) / (bench.p50 - bench.p10));
+      if (val <= bench.p90) return 50 + 40 * ((val - bench.p50) / (bench.p90 - bench.p50));
+      return Math.min(100, 90 + 10 * ((val - bench.p90) / (bench.p90 - bench.p50)));
+    }
+
+    function calculatePercentiles() {
+      const results = {};
+      let totalPercentile = 0;
+      let count = 0;
+
+      Object.keys(benchmarks).forEach(key => {
+        const input = document.getElementById(key);
+        if (input && input.value !== '') {
+          const percentile = calculatePercentile(input.value, benchmarks[key]);
+          if (percentile !== null) {
+            results[key] = { value: parseFloat(input.value), percentile: Math.round(percentile), benchmarks: benchmarks[key] };
+            totalPercentile += percentile;
+            count++;
+          }
+        }
+      });
+
+      if (count === 0) { alert('Please enter at least one metric'); return; }
+
+      const overallPercentile = Math.round(totalPercentile / count);
+      document.getElementById('empty-state').style.display = 'none';
+      document.getElementById('results-container').style.display = 'block';
+      document.getElementById('overall-percentile').textContent = overallPercentile + 'th';
+
+      document.getElementById('individual-results').innerHTML = Object.keys(results).map(key => `
+        <div class="metric-result">
+          <div>
+            <div class="metric-name">${results[key].benchmarks.name}</div>
+            <div class="metric-value">Your value: ${results[key].value}${results[key].benchmarks.unit}</div>
+          </div>
+          <div class="text-end">
+            <div class="percentile-value">${results[key].percentile}th</div>
+            <div style="font-size:0.75rem; color:#5a6c7d;">percentile</div>
+          </div>
+        </div>
+      `).join('');
+    }
+  </script>
+
+</body>
+</html>
